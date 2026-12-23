@@ -37,13 +37,13 @@
     --acento-claro: #D9B8F2;
     --creme: #F6EFE4;
     --creme-suave: #D8CAE6;
-    --lilas: #F1E8F7;
-    --lilas-claro: #F7F0FB;
-    --fundo: #F9F5FC;
+    --lilas: #EDE1CD;
+    --lilas-claro: #FBF6EC;
+    --fundo: #F6EFE4;
     --tinta: #2B2033;
     --corpo: #4A4250;
     --apoio: #6B6170;
-    --borda: #E0D2EC;
+    --borda: #DFD0B8;
     --estrela: #F2C66D;
     --erro: #A33636;
     --branco: #FFFFFF;
@@ -1997,4 +1997,480 @@ nav.rodape-bloco a {
 
 .contato-cartao .estrelas {
     color: #A9601A;
+}
+
+/* =====================================
+   INTRO: A MÃO E A PATA
+===================================== */
+
+.intro {
+    position: relative;
+    height: 200svh;
+    background-color: var(--palco);
+    color: var(--creme);
+}
+
+.intro::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+        radial-gradient(58% 46% at 50% 58%, rgba(117, 70, 154, 0.4), transparent 70%),
+        radial-gradient(42% 38% at 10% 20%, rgba(84, 36, 119, 0.35), transparent 70%),
+        radial-gradient(42% 38% at 90% 20%, rgba(84, 36, 119, 0.35), transparent 70%);
+}
+
+.intro-pin {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: clip;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: calc(var(--altura-header) + clamp(14px, 4svh, 44px)) var(--margem) 0;
+    /* o afresco do pet shop vira o fundo da cena, escurecido para o texto e a mão/pata lerem bem */
+    background:
+        linear-gradient(180deg, rgba(27, 16, 38, 0.88) 0%, rgba(27, 16, 38, 0.62) 42%, rgba(27, 16, 38, 0.86) 78%, rgba(27, 16, 38, 0.96) 100%),
+        url("Imagens/intro/fundo-desktop.webp") center 38% / cover no-repeat,
+        var(--palco);
+}
+
+@media (max-width: 820px) {
+    .intro-pin {
+        background:
+            linear-gradient(180deg, rgba(27, 16, 38, 0.86) 0%, rgba(27, 16, 38, 0.60) 40%, rgba(27, 16, 38, 0.88) 78%, rgba(27, 16, 38, 0.96) 100%),
+            url("Imagens/intro/fundo-mobile.webp") center 30% / cover no-repeat,
+            var(--palco);
+    }
+}
+
+.intro-cena {
+    --tam-mao: min(56vmin, 52svh);
+    --tam-pata: min(46vmin, 43svh);
+    --gap: calc((1 - var(--aprox, 0)) * 46vmin);
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.intro-mao,
+.intro-pata {
+    position: absolute;
+    top: 63%;
+    will-change: transform;
+}
+
+.intro-mao {
+    width: var(--tam-mao);
+}
+
+.intro-pata {
+    width: var(--tam-pata);
+}
+
+.intro-mao img,
+.intro-pata img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+/* braço e perna somem no escuro em vez de terminar num corte reto */
+.intro-mao img {
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 46%);
+    mask-image: linear-gradient(to right, transparent 0%, #000 46%);
+}
+
+.intro-pata img {
+    -webkit-mask-image: linear-gradient(to top, transparent 0%, #000 24%), linear-gradient(to left, transparent 0%, #000 26%);
+    mask-image: linear-gradient(to top, transparent 0%, #000 24%), linear-gradient(to left, transparent 0%, #000 26%);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+}
+
+.intro-mao {
+    right: 50%;
+    transform: translate(calc(var(--gap) * -0.5), -50%);
+}
+
+.intro-pata {
+    left: 50%;
+    transform: translate(calc(var(--gap) * 0.5), -50%);
+}
+
+.intro-brilho {
+    position: absolute;
+    left: 50%;
+    top: 63%;
+    width: min(66vmin, 660px);
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%) scale(calc(0.5 + var(--brilho, 0) * 0.75));
+    opacity: calc(var(--brilho, 0));
+    background: radial-gradient(circle, rgba(255, 250, 240, 0.95) 0%, rgba(217, 184, 242, 0.55) 22%, rgba(117, 70, 154, 0.25) 50%, transparent 70%);
+    mix-blend-mode: screen;
+    pointer-events: none;
+}
+
+.intro-brilho::before {
+    content: "";
+    position: absolute;
+    inset: 32%;
+    border: 1px solid rgba(246, 239, 228, 0.5);
+    border-radius: 50%;
+}
+
+/* onda de choque no instante do toque */
+.intro-onda {
+    position: absolute;
+    left: 50%;
+    top: 63%;
+    width: 34vmin;
+    aspect-ratio: 1;
+    border: 1.5px solid rgba(246, 239, 228, 0.75);
+    border-radius: 50%;
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.2);
+    pointer-events: none;
+}
+
+.intro.is-toque .intro-onda {
+    animation: intro-onda 1.15s cubic-bezier(0.16, 0.8, 0.3, 1) 1 both;
+}
+
+@keyframes intro-onda {
+    0% { transform: translate(-50%, -50%) scale(0.18); opacity: 0.9; }
+    100% { transform: translate(-50%, -50%) scale(2.6); opacity: 0; }
+}
+
+/* faíscas que saltam do ponto de contato */
+.intro-faiscas {
+    position: absolute;
+    left: 50%;
+    top: 63%;
+    width: 0;
+    height: 0;
+}
+
+.intro-faiscas i {
+    position: absolute;
+    left: -3px;
+    top: -3px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #fffdf6 0%, rgba(255, 238, 205, 0.95) 45%, rgba(217, 184, 242, 0) 72%);
+    box-shadow: 0 0 14px 5px rgba(255, 233, 190, 0.55);
+    opacity: 0;
+}
+
+.intro.is-toque .intro-faiscas i {
+    animation: intro-faisca 1.5s cubic-bezier(0.16, 0.7, 0.3, 1) both;
+}
+
+.intro-faiscas i:nth-child(1) { --a: 0deg; --r: 90px; animation-delay: 0.02s; }
+.intro-faiscas i:nth-child(2) { --a: 40deg; --r: 150px; animation-delay: 0.06s; }
+.intro-faiscas i:nth-child(3) { --a: 80deg; --r: 110px; animation-delay: 0.1s; }
+.intro-faiscas i:nth-child(4) { --a: 122deg; --r: 170px; animation-delay: 0.04s; }
+.intro-faiscas i:nth-child(5) { --a: 165deg; --r: 100px; animation-delay: 0.12s; }
+.intro-faiscas i:nth-child(6) { --a: 205deg; --r: 160px; animation-delay: 0.08s; }
+.intro-faiscas i:nth-child(7) { --a: 250deg; --r: 120px; animation-delay: 0.14s; }
+.intro-faiscas i:nth-child(8) { --a: 292deg; --r: 145px; animation-delay: 0.04s; }
+.intro-faiscas i:nth-child(9) { --a: 330deg; --r: 105px; animation-delay: 0.1s; }
+
+@keyframes intro-faisca {
+    0% { opacity: 0; transform: rotate(var(--a)) translateY(-6px) scale(0.4); }
+    18% { opacity: 1; }
+    100% { opacity: 0; transform: rotate(var(--a)) translateY(calc(var(--r) * -1)) scale(0.9); }
+}
+
+/* pulsinho de contato na mão e na pata */
+.intro.is-toque .intro-mao img,
+.intro.is-toque .intro-pata img {
+    animation: intro-pulso 0.9s var(--ease-saida) both;
+}
+
+.intro.is-toque .intro-pata img {
+    animation-delay: 0.04s;
+}
+
+@keyframes intro-pulso {
+    35% { transform: scale(1.035); }
+    100% { transform: scale(1); }
+}
+
+.intro-texto {
+    position: relative;
+    z-index: 2;
+    max-width: min(100%, 980px);
+    text-align: center;
+}
+
+.intro-titulo {
+    font-family: var(--display);
+    font-weight: 480;
+    font-variation-settings: "opsz" 144;
+    font-size: clamp(44px, 9.5vmin, 120px);
+    letter-spacing: -0.03em;
+    line-height: 0.94;
+    color: var(--creme);
+    transform-origin: center top;
+    transition: transform 0.9s var(--ease-saida), text-shadow 0.9s var(--ease-saida);
+}
+
+.intro.is-toque .intro-titulo {
+    transform: scale(1.03);
+    text-shadow: 0 0 18px rgba(246, 239, 228, 0.35), 0 0 60px rgba(217, 184, 242, 0.28);
+}
+
+.intro-linha {
+    display: block;
+}
+
+.intro-linha > span {
+    display: block;
+}
+
+.intro-sub {
+    margin-top: clamp(10px, 2svh, 20px);
+    color: var(--creme-suave);
+    font-size: clamp(15px, 1.9vmin, 20px);
+    line-height: 1.5;
+}
+
+.intro-sub em {
+    font-family: var(--display);
+    font-style: italic;
+    font-size: 1.1em;
+    color: var(--acento-claro);
+}
+
+.intro-prova {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 40px;
+    margin-top: 6px;
+    color: var(--creme-suave);
+    font-size: 14px;
+    text-decoration: none;
+}
+
+.intro-prova strong {
+    color: var(--creme);
+    font-weight: 600;
+}
+
+.intro-prova:hover {
+    color: var(--creme);
+}
+
+.intro-acoes {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: clamp(92px, 12svh, 124px);
+    z-index: 3;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    padding: 0 var(--margem);
+}
+
+.intro-dica {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: clamp(12px, 2svh, 20px);
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    color: var(--creme-suave);
+    font-size: 13px;
+    opacity: calc(1 - var(--aprox, 0) * 6);
+}
+
+.intro-dica i {
+    width: 1px;
+    height: clamp(22px, 4svh, 42px);
+    background: linear-gradient(rgba(246, 239, 228, 0.08), var(--acento-claro));
+    transform-origin: top;
+    animation: dica-desce 1.6s var(--ease-suave) infinite alternate;
+}
+
+@keyframes dica-desce {
+    from { transform: scaleY(0.35); opacity: 0.45; }
+    to { transform: scaleY(1); opacity: 1; }
+}
+
+/* passeio mais curto, para não cansar depois da intro */
+.palco {
+    height: 200svh;
+}
+
+.titulo-hero--passo {
+    font-size: clamp(34px, 4.8vw, 72px);
+}
+
+/* =====================================
+   GALERIA
+===================================== */
+
+.galeria {
+    position: relative;
+    margin-top: calc(var(--raio-grande) * -1);
+    border-radius: var(--raio-grande) var(--raio-grande) 0 0;
+    background-color: var(--palco);
+    color: var(--creme);
+    box-shadow: 0 -24px 60px -30px rgba(0, 0, 0, 0.4);
+}
+
+.galeria .titulo-secao {
+    color: var(--creme);
+}
+
+.galeria .titulo-secao em {
+    color: var(--acento-claro);
+}
+
+.galeria .secao-intro {
+    color: var(--creme-suave);
+}
+
+.galeria .secao-intro a {
+    color: var(--acento-claro);
+}
+
+.galeria-grade {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(10px, 1.4vw, 18px);
+    margin: clamp(36px, 5vw, 68px) 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.galeria-item figure {
+    margin: 0;
+    overflow: clip;
+    aspect-ratio: 4 / 5;
+    border-radius: 18px;
+    background-color: rgba(246, 239, 228, 0.06);
+}
+
+.galeria-item:nth-child(9) {
+    align-self: start;
+}
+
+.galeria-item:nth-child(9) figure {
+    aspect-ratio: 3 / 2;
+}
+
+.galeria-item img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.9s var(--ease-saida);
+}
+
+.galeria-item:hover img {
+    transform: scale(1.035);
+}
+
+@media (max-width: 820px) {
+    .intro {
+        height: 190svh;
+    }
+
+    /* no celular o passeio do cão precisa de mais rolagem para não passar rápido */
+    .palco {
+        height: 300svh;
+    }
+
+    .galeria-grade {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .galeria-item:nth-child(9) {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 600px) {
+    .intro {
+        height: 180svh;
+    }
+
+    .palco {
+        height: 320svh;
+    }
+
+    .intro-titulo {
+        font-size: clamp(42px, 12.5vmin, 76px);
+    }
+
+    .intro-cena {
+        --tam-mao: min(72vmin, 46svh);
+        --tam-pata: min(60vmin, 38svh);
+        --gap: calc((1 - var(--aprox, 0)) * 26vmin);
+    }
+
+    /* no celular a barra fixa já carrega o WhatsApp: nada de CTA duplicado */
+    .intro-acoes {
+        display: none;
+    }
+
+    .intro-dica {
+        bottom: 92px;
+    }
+
+    .intro-dica span {
+        font-size: 12px;
+    }
+}
+
+@media (max-width: 820px) and (max-height: 700px) {
+    .intro-titulo {
+        font-size: clamp(36px, 7vmin, 64px);
+    }
+
+    .intro-prova {
+        display: none;
+    }
+
+    .intro-acoes {
+        bottom: 40px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    /* o encontro continua guiado pelo scroll (movimento do usuário);
+       ficam de fora só os efeitos automáticos: faíscas, onda, pulso, brilho e pulso do título */
+    .intro-cena {
+        --brilho: 0 !important;
+    }
+
+    .intro-dica i {
+        animation: none;
+    }
+
+    .intro-onda,
+    .intro-faiscas {
+        display: none;
+    }
+
+    .intro.is-toque .intro-mao img,
+    .intro.is-toque .intro-pata img {
+        animation: none;
+    }
+
+    .intro.is-toque .intro-titulo {
+        transform: none;
+        text-shadow: none;
+    }
 }

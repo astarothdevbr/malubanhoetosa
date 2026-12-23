@@ -81,8 +81,15 @@
     }
 
     function loop(t) {
-        if (lenis) lenis.raf(t);
-        for (var i = 0; i < tarefas.length; i++) tarefas[i](t);
+        try {
+            if (lenis) lenis.raf(t);
+        } catch (e) { /* rolagem suave é opcional */ }
+        for (var i = 0; i < tarefas.length; i++) {
+            /* uma tarefa com defeito não pode derrubar as outras (nem a intro) */
+            try {
+                tarefas[i](t);
+            } catch (e) { /* segue */ }
+        }
         requestAnimationFrame(loop);
     }
 
@@ -164,7 +171,7 @@
                 ultimo = y;
             }
 
-            if (barra) barra.classList.toggle('is-visivel', y > window.innerHeight * 0.6);
+            if (barra) barra.classList.add('is-visivel');
         });
 
         /* fecha o menu ao tocar fora */
@@ -390,12 +397,71 @@
             desenhar(suave);
         });
 
-        mqMobile.addEventListener('change', function () {
-            cena = montar();
-            ultimo = -1;
-        });
+        if (mqMobile.addEventListener) {
+            mqMobile.addEventListener('change', function () {
+                cena = montar();
+                ultimo = -1;
+            });
+        }
 
         suave = progresso().p;
+        desenhar(suave);
+    })();
+
+    /* ---------- intro: a mão e a pata ---------- */
+
+    (function intro() {
+        var secao = document.querySelector('[data-intro]');
+        if (!secao) return;
+
+        var TOQUE = 0.56;
+        var suave = 0;
+        var ultimo = -1;
+        var tocando = false;
+
+        function progresso() {
+            var r = secao.getBoundingClientRect();
+            var vh = window.innerHeight;
+            return clamp(-r.top / Math.max(1, r.height - vh));
+        }
+
+        function desenhar(p) {
+            /* aproximação com curva: devagar no começo, suave no toque */
+            var f = easeInOutCubic(clamp(p / TOQUE));
+            var brilho = range(p, TOQUE - 0.04, TOQUE + 0.16);
+
+            secao.style.setProperty('--aprox', f.toFixed(4));
+            secao.style.setProperty('--brilho', reduce ? '0' : brilho.toFixed(4));
+
+            var toque = p >= TOQUE;
+            if (toque !== tocando) {
+                tocando = toque;
+                secao.classList.toggle('is-toque', toque);
+            }
+        }
+
+        function atualizar() {
+            var r = secao.getBoundingClientRect();
+            var vh = window.innerHeight;
+            if (r.bottom < 0 || r.top > vh) return;
+
+            var p = progresso();
+            /* com movimento reduzido: sem amortecimento e sem efeitos automáticos,
+               mas o encontro continua guiado pelo scroll (movimento é do usuário) */
+            suave = reduce ? p : lerp(suave, p, 0.16);
+            if (Math.abs(suave - p) < 0.0004) suave = p;
+            if (Math.abs(suave - ultimo) < 0.00005) return;
+            ultimo = suave;
+            desenhar(suave);
+        }
+
+        aCadaQuadro(atualizar);
+        /* reserva: se o laço de quadros não rodar (aba em segundo plano, navegador antigo),
+           o scroll ainda conduz o encontro */
+        window.addEventListener('scroll', atualizar, { passive: true });
+        window.addEventListener('resize', atualizar, { passive: true });
+
+        suave = progresso();
         desenhar(suave);
     })();
 
