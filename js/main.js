@@ -551,4 +551,80 @@
         });
     })();
 
+
+    /* ---------- música de fundo: toca só com a permissão do visitante ---------- */
+
+    (function fundoMusical() {
+        var audio = document.getElementById('som-fundo');
+        var botao = document.getElementById('botao-som');
+        if (!audio || !botao) return;
+
+        var CHAVE = 'malu-som';
+        audio.volume = 0.15;
+
+        function preferencia() {
+            try {
+                return window.localStorage.getItem(CHAVE);
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function guardar(valor) {
+            try {
+                window.localStorage.setItem(CHAVE, valor);
+            } catch (e) { /* navegação privada */ }
+        }
+
+        function pintar(tocando) {
+            botao.setAttribute('aria-pressed', tocando ? 'true' : 'false');
+            botao.setAttribute('aria-label', tocando ? 'Desligar música de fundo' : 'Ligar música de fundo');
+        }
+
+        function ligar() {
+            var promessa = audio.play();
+            if (promessa && promessa.catch) {
+                promessa.catch(function () { pintar(false); });
+            }
+            pintar(true);
+            guardar('on');
+        }
+
+        function desligar() {
+            audio.pause();
+            pintar(false);
+            guardar('off');
+        }
+
+        botao.addEventListener('click', function () {
+            if (audio.paused) ligar();
+            else desligar();
+        });
+
+        audio.addEventListener('play', function () { pintar(true); });
+        audio.addEventListener('pause', function () { pintar(false); });
+
+        pintar(false);
+
+        if (preferencia() === 'on') {
+            ligar();
+            return;
+        }
+
+        if (preferencia() === 'off') return;
+
+        /* primeira interação liga a música baixinho; se o navegador recusar, não insiste */
+        function primeiroGesto(evento) {
+            if (evento && evento.target && botao.contains(evento.target)) return;
+            window.removeEventListener('pointerdown', primeiroGesto);
+            window.removeEventListener('keydown', primeiroGesto);
+            window.removeEventListener('scroll', primeiroGesto);
+            if (audio.paused && preferencia() !== 'off') ligar();
+        }
+
+        window.addEventListener('pointerdown', primeiroGesto, { passive: true });
+        window.addEventListener('keydown', primeiroGesto);
+        window.addEventListener('scroll', primeiroGesto, { passive: true });
+    })();
+
 })();

@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
     <meta name="referrer" content="strict-origin-when-cross-origin">
 
     <title>Malu Banho e Tosa | Banho, tosa e hotelzinho em Uberlândia</title>
@@ -792,6 +792,16 @@
         </a>
         <a class="botao botao--fantasma" href="#contato">Pedir horário</a>
     </div>
+
+    <!-- MÚSICA DE FUNDO: começa desligada; liga no botão ou no primeiro gesto, se o visitante não tiver desligado antes -->
+    <audio id="som-fundo" src="audio/preludio-bach-bwv846.mp3" loop preload="none"></audio>
+    <button class="som" id="botao-som" type="button" aria-label="Ligar música de fundo" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M4 9.5h3.4L12.5 5v14L7.4 14.5H4z"/>
+            <path class="som-onda" d="M15.6 9a4.6 4.6 0 0 1 0 6M18.2 6.5a8.2 8.2 0 0 1 0 11"/>
+            <path class="som-x" d="M16 9.5l5 5M21 9.5l-5 5"/>
+        </svg>
+    </button>
 
 </body>
 </html>
